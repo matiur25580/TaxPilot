@@ -19,3 +19,10 @@ A client-supplied organization ID never establishes access.
 
 ## Roadmap, not implemented
 Jurisdiction/legal-entity registry; versioned tax rules and explainable calculation provenance; filing obligations/deadline calendar; invoice/document checks; reconciliation work queues; secure evidence references. No tax calculations, filings, regulatory determinations or external government integrations are provided by these milestones.
+
+
+## Milestone 3 — tax entity registry
+- `TaxEntity` records are partitioned by organization ID and indexed for tenant/status/name and tenant/jurisdiction/name access patterns.
+- Route authorization first verifies the bearer token/session, then resolves active organization membership server-side, then applies role policy.
+- Write operations attach the authenticated account as actor and append an organization-scoped audit event.
+- Registration identifier handling is an integration boundary: only a last-four display fragment and opaque external vault reference may be accepted; the vault reference is excluded from API responses. No full taxpayer identifier is persisted in this service.

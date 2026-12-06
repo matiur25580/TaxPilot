@@ -20,3 +20,12 @@ See [API](docs/API.md), [architecture](docs/ARCHITECTURE.md) and [security notes
 ## Security and scope
 
 This is an evolving portfolio project, not a certified tax or compliance product. No tax calculations, jurisdiction rules, invoice validation, filing submission, government integrations, MFA/SSO, password recovery, rate limiting, independent security review or tamper-proof audit storage are included. Refresh-token reuse is rejected, but family-wide replay detection is not implemented. Use synthetic data only; never enter real taxpayer, banking or filing records.
+
+
+## Milestone 3 — Tax entity registry
+- Organization-scoped legal entity profiles with entity type, jurisdiction, country, fiscal-year start month and lifecycle status.
+- RBAC: owner/admin/tax_manager can create and update; active organization members can read.
+- Tenant filters are resolved from authenticated membership, never trusted from the client.
+- Append-oriented audit events record entity creation and updates.
+- Sensitive registration identifiers are not stored. The model accepts only an optional last-four display fragment and an opaque external secure-vault reference; the API never returns the vault reference itself.
+- Search, status/jurisdiction filtering, pagination and indexed tenant queries.
