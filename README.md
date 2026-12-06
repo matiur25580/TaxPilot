@@ -29,3 +29,12 @@ This is an evolving portfolio project, not a certified tax or compliance product
 - Append-oriented audit events record entity creation and updates.
 - Sensitive registration identifiers are not stored. The model accepts only an optional last-four display fragment and an opaque external secure-vault reference; the API never returns the vault reference itself.
 - Search, status/jurisdiction filtering, pagination and indexed tenant queries.
+
+
+## Milestone 4 — Filing obligations calendar
+- Team-managed filing obligation records linked to an organization tax entity.
+- Tracks obligation type, jurisdiction, reporting period, team-entered due date, assigned active organization member and workflow status.
+- Tenant-scoped listing, filtering and pagination; overdue state is derived from due date and status.
+- Owner/admin/tax_manager can create and update; active members can read.
+- Audit events record creation and status/profile updates.
+- This is a planning calendar only: no statutory deadline engine, tax calculation, return preparation, filing or government submission is implemented.

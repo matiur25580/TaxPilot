@@ -26,3 +26,10 @@
 - The service does not accept complete tax identifiers. Only optional last-four display text and an opaque external vault reference are allowed; the reference is never returned in entity responses.
 - Entity writes create audit events containing action, entity ID and non-sensitive classification metadata.
 - This is not a tax product certification or compliance determination. Do not use real taxpayer information; production use requires a reviewed secure vault, data retention policy, privacy assessment and independent security testing.
+
+
+## Milestone 4 filing calendar controls
+- Every read/write requires a valid session and server-resolved active tenant membership; entity references and assignees are checked against that tenant.
+- Assignees must be active organization members. Write operations are limited to owner/admin/tax_manager.
+- Audit events capture obligation creation and updates without storing tax return payloads or taxpayer identifiers.
+- Dates are user-entered planning data; the platform does not independently calculate legal due dates or submit filings. Confirm deadlines with authoritative sources before relying on them.
