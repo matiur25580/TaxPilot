@@ -1,5 +1,20 @@
-# Security baseline — Milestone 1
+# Security baseline — Milestone 2
 
-Implemented: Helmet security headers, explicit CORS origin, credentials-aware CORS policy, bounded 32 KB JSON body parser, disabled Express fingerprint, Zod environment validation, Pino redaction for authorization/cookies and likely taxpayer/banking identifiers, stable generic API errors and dependency readiness checks.
+## Implemented
+- Passwords hashed with Node.js scrypt, unique random salts and timing-safe comparison.
+- HMAC-SHA256 signed short-lived access tokens; signatures checked with timing-safe comparison.
+- Cryptographically random opaque refresh tokens; only SHA-256 token digests are stored.
+- Atomic one-time refresh-token replacement; active sessions checked on protected requests; logout revokes session records.
+- HttpOnly, SameSite=Strict refresh cookie with narrow path; access token held in browser memory by the included UI.
+- Organization membership looked up on the server for each tenant request. Client-provided organization IDs are selectors only.
+- Role checks for member administration and audit reading; owner/self-removal protections.
+- Unique organization slug and organization/account membership indexes; organization-scoped audit events.
+- Zod request validation, generic auth errors, security headers, explicit CORS and redacted structured logs.
 
-Operational requirements: keep .env out of source control, use TLS in deployed environments, restrict CORS to trusted origins, protect MongoDB with authentication/network controls, rotate credentials, monitor dependency advisories and back up data. This milestone has no authentication, authorization, tenant isolation, rate limiting, secret manager, encryption/key management, tamper-proof audit storage, independent security review or tax-domain safeguards. Do not use real taxpayer, bank, invoice or filing data in this foundation release.
+## Important limitations
+- No MFA, SSO, password reset, email verification, rate limiting, account lockout, invitation delivery, CSRF token, secret manager, access-token key rotation, family-wide refresh replay detection, independent penetration test or tamper-proof audit ledger.
+- Refresh-token reuse after rotation is rejected, but does not currently revoke the successor token family.
+- Organization and owner-membership creation uses compensating cleanup, not a MongoDB transaction; audit write failures can occur after the primary operation succeeds.
+- Audit records are append-oriented by application convention, not cryptographically immutable.
+- No tax calculation, tax filing, invoice validation or government integration is implemented. Never use real taxpayer/banking data until a separate security and privacy review is complete.
+- Set a unique high-entropy `ACCESS_TOKEN_SECRET` (at least 32 characters) and `COOKIE_SECURE=true` in production. Use HTTPS and secure MongoDB network/authentication settings.
