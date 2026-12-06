@@ -26,3 +26,13 @@ Tenant selection is not authorization: every tenant route resolves the authentic
 
 ## Platform
 - `GET /health/live`, `GET /health/ready`, `GET /platform` — liveness, MongoDB readiness and implemented capability list.
+
+
+## Tax entity registry — Milestone 3
+All endpoints require `Authorization: Bearer <access-token>` and an active organization membership resolved server-side.
+- `GET /organizations/:organizationId/tax-entities?page=1&limit=25&q=&status=&jurisdiction=` — member-readable, tenant-scoped and paginated.
+- `POST /organizations/:organizationId/tax-entities` — owner/admin/tax_manager; accepts `legalName`, `entityType`, `jurisdiction`, ISO-3166-1 alpha-2 `countryCode`, `fiscalYearStartMonth` (1–12), optional `registrationNumberLast4`, optional opaque `registrationVaultRef`, and non-sensitive `notes`.
+- `GET /organizations/:organizationId/tax-entities/:entityId` — member-readable details.
+- `PATCH /organizations/:organizationId/tax-entities/:entityId` — owner/admin/tax_manager; partial profile update or lifecycle status (`draft`, `active`, `archived`).
+
+The response never returns the external vault reference. Never submit complete PAN/GSTIN/SSN or other tax IDs; use a separately secured vault integration and pass only its opaque reference. The registry does not validate registrations or determine tax obligations.
