@@ -36,3 +36,12 @@ All endpoints require `Authorization: Bearer <access-token>` and an active organ
 - `PATCH /organizations/:organizationId/tax-entities/:entityId` — owner/admin/tax_manager; partial profile update or lifecycle status (`draft`, `active`, `archived`).
 
 The response never returns the external vault reference. Never submit complete PAN/GSTIN/SSN or other tax IDs; use a separately secured vault integration and pass only its opaque reference. The registry does not validate registrations or determine tax obligations.
+
+
+## Filing obligations calendar — Milestone 4
+All routes require bearer authentication and active organization membership.
+- `GET /organizations/:organizationId/filing-obligations?page=1&limit=25&status=&taxEntityId=&from=&to=` — active members; paginated due-date ordered records and derived overdue flag.
+- `POST /organizations/:organizationId/filing-obligations` — owner/admin/tax_manager; requires `taxEntityId`, `title`, `obligationType`, `jurisdiction`, ISO `periodStart`, `periodEnd`, `dueDate`; optional `assignedTo` (active organization member) and non-sensitive `referenceNote`.
+- `PATCH /organizations/:organizationId/filing-obligations/:obligationId` — owner/admin/tax_manager; partial update of metadata, dates, assignee or status (`planned`, `in_progress`, `ready`, `submitted`, `waived`).
+
+Due dates and periods are entered by the organization and must be independently verified against current official requirements. `submitted` is an internal workflow state only; this API does not transmit a tax return.
