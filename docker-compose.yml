@@ -1,0 +1,22 @@
+services:
+  mongodb:
+    image: mongo:8
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_DATABASE: taxpilot
+    ports:
+      - "27017:27017"
+    volumes:
+      - taxpilot_mongo:/data/db
+  api:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      MONGODB_URI: mongodb://mongodb:27017/taxpilot
+    ports:
+      - "4000:4000"
+    depends_on:
+      - mongodb
+volumes:
+  taxpilot_mongo:
