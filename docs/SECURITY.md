@@ -18,3 +18,11 @@
 - Audit records are append-oriented by application convention, not cryptographically immutable.
 - No tax calculation, tax filing, invoice validation or government integration is implemented. Never use real taxpayer/banking data until a separate security and privacy review is complete.
 - Set a unique high-entropy `ACCESS_TOKEN_SECRET` (at least 32 characters) and `COOKIE_SECURE=true` in production. Use HTTPS and secure MongoDB network/authentication settings.
+
+
+## Milestone 3 tax entity safeguards
+- Every entity query and write includes the organization ID resolved from the authenticated membership context; client-supplied organization IDs are selectors only.
+- Read access is available to active members; create/update is restricted to owner, admin and tax_manager.
+- The service does not accept complete tax identifiers. Only optional last-four display text and an opaque external vault reference are allowed; the reference is never returned in entity responses.
+- Entity writes create audit events containing action, entity ID and non-sensitive classification metadata.
+- This is not a tax product certification or compliance determination. Do not use real taxpayer information; production use requires a reviewed secure vault, data retention policy, privacy assessment and independent security testing.
