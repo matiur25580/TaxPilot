@@ -1,14 +1,21 @@
-# TaxPilot architecture — Milestone 1
+# TaxPilot architecture — Milestones 1 and 2
 
 ## Runtime boundaries
-- Web: React 19, TypeScript and Vite.
+- Web: React 19, TypeScript and Vite; access token remains in memory, refresh credential is an HttpOnly cookie.
 - API: Node.js 22, Express 5 and TypeScript.
-- Persistence: MongoDB through Mongoose; no tax-domain collections are created in this foundation milestone.
-- Configuration: Zod-validated environment values.
-- Operations: structured Pino logging with sensitive-field redaction, readiness/liveness endpoints, Docker and GitHub Actions CI.
+- Persistence: MongoDB/Mongoose models for accounts, organizations, memberships, sessions and audit events.
+- Identity: scrypt password hashing, signed short-lived access tokens, hashed opaque refresh tokens and session revocation.
+- Authorization: server-resolved organization membership and role checks for tenant routes.
+- Operations: Zod environment validation, redacted Pino logs, liveness/readiness endpoints, Docker and GitHub Actions CI.
 
-## Planned domain areas
-Jurisdiction and legal-entity registry; configurable tax rules and calculation provenance; filing obligations and deadline calendar; invoice/document checks; reconciliation work queues; evidence references and audit history. These are roadmap areas only, not implemented functionality in this release.
+## Tenant authorization flow
+1. Validate bearer signature and expiry.
+2. Confirm the referenced session is active and unexpired in MongoDB.
+3. Resolve organization selector from route/header.
+4. Load active organization and active membership for the authenticated account.
+5. Apply route-level role policy.
 
-## Tax correctness boundary
-No tax rates, tax calculations, filing submissions, government portals, jurisdiction integrations or regulatory determinations are provided by the foundation. Future calculations must be versioned, jurisdiction/date-aware, explainable and independently validated before use in real filings.
+A client-supplied organization ID never establishes access.
+
+## Roadmap, not implemented
+Jurisdiction/legal-entity registry; versioned tax rules and explainable calculation provenance; filing obligations/deadline calendar; invoice/document checks; reconciliation work queues; secure evidence references. No tax calculations, filings, regulatory determinations or external government integrations are provided by these milestones.
