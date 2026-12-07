@@ -44,4 +44,6 @@ All routes require bearer authentication and active organization membership.
 - `POST /organizations/:organizationId/filing-obligations` — owner/admin/tax_manager; requires `taxEntityId`, `title`, `obligationType`, `jurisdiction`, ISO `periodStart`, `periodEnd`, `dueDate`; optional `assignedTo` (active organization member) and non-sensitive `referenceNote`.
 - `PATCH /organizations/:organizationId/filing-obligations/:obligationId` — owner/admin/tax_manager; partial update of metadata, dates, assignee or status (`planned`, `in_progress`, `ready`, `submitted`, `waived`).
 
+Status transitions are validated server-side: `planned → in_progress → ready → submitted`, with `ready → in_progress` allowed for rework; `planned`, `in_progress` and `ready` may also transition to `waived`. `submitted` and `waived` are terminal states. Repeating the current status is allowed for metadata-only updates.
+
 Due dates and periods are entered by the organization and must be independently verified against current official requirements. `submitted` is an internal workflow state only; this API does not transmit a tax return.
