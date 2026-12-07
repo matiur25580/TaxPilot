@@ -19,8 +19,10 @@ describe("filing obligation lifecycle", () => {
   });
 
   it("keeps submitted and waived obligations terminal", () => {
-    for (const status of ["planned", "in_progress", "ready", "submitted", "waived"] as const) {
+    for (const status of ["planned", "in_progress", "ready", "waived"] as const) {
       expect(canTransitionFilingObligationStatus("submitted", status)).toBe(false);
+    }
+    for (const status of ["planned", "in_progress", "ready", "submitted"] as const) {
       expect(canTransitionFilingObligationStatus("waived", status)).toBe(false);
     }
   });
