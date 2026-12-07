@@ -1,35 +1,37 @@
-# Security baseline — Milestone 2
+# Security baseline — implemented controls and limitations
 
-## Implemented
-- Passwords hashed with Node.js scrypt, unique random salts and timing-safe comparison.
-- HMAC-SHA256 signed short-lived access tokens; signatures checked with timing-safe comparison.
-- Cryptographically random opaque refresh tokens; only SHA-256 token digests are stored.
-- Atomic one-time refresh-token replacement; active sessions checked on protected requests; logout revokes session records.
-- HttpOnly, SameSite=Strict refresh cookie with narrow path; access token held in browser memory by the included UI.
-- Organization membership looked up on the server for each tenant request. Client-provided organization IDs are selectors only.
-- Role checks for member administration and audit reading; owner/self-removal protections.
-- Unique organization slug and organization/account membership indexes; organization-scoped audit events.
-- Zod request validation, generic auth errors, security headers, explicit CORS and redacted structured logs.
+## Implemented controls
 
-## Important limitations
-- No MFA, SSO, password reset, email verification, rate limiting, account lockout, invitation delivery, CSRF token, secret manager, access-token key rotation, family-wide refresh replay detection, independent penetration test or tamper-proof audit ledger.
-- Refresh-token reuse after rotation is rejected, but does not currently revoke the successor token family.
-- Organization and owner-membership creation uses compensating cleanup, not a MongoDB transaction; audit write failures can occur after the primary operation succeeds.
+- Node.js scrypt password hashing with unique random salts and timing-safe verification.
+- HMAC-SHA256 signed short-lived access tokens with signature and expiry checks.
+- Cryptographically random refresh tokens stored as SHA-256 digests; one-time atomic rotation and session revocation.
+- HttpOnly, SameSite=Strict refresh cookie with narrow path; browser access token remains in memory in the included UI.
+- Server-side active organization and membership lookup on tenant routes; organization IDs and `x-organization-id` are selectors, not authorization.
+- Role checks for membership administration, audit access and tax-domain writes; owner/self-removal protections.
+- Tenant-scoped entity and filing-obligation queries; same-tenant validation for entity references and assignees.
+- Zod request validation, bounded JSON body size (32 KB), bounded pagination, Helmet headers, explicit CORS and disabled Express fingerprint.
+- Generic authentication errors, structured redacted logs and tenant-scoped application audit events.
+- Tax registration data boundary: only optional last-four display text and an opaque external vault reference are accepted; reference is never returned.
+- Filing obligation status transitions validated server-side; submitted and waived are terminal.
+- Liveness and MongoDB readiness endpoints.
+
+## Important limitations and deployment requirements
+
+- No MFA, SSO, password reset, email verification, rate limiting, account lockout, invitation delivery, CSRF token, managed secret integration, access-token key rotation, refresh-token family-wide replay detection, independent penetration test or tamper-proof audit ledger.
+- Refresh-token reuse is rejected, but does not currently revoke the successor token family.
+- Organization and owner-membership creation uses compensating cleanup rather than a MongoDB transaction; audit write failures can occur after the primary operation succeeds.
 - Audit records are append-oriented by application convention, not cryptographically immutable.
-- No tax calculation, tax filing, invoice validation or government integration is implemented. Never use real taxpayer/banking data until a separate security and privacy review is complete.
-- Set a unique high-entropy `ACCESS_TOKEN_SECRET` (at least 32 characters) and `COOKIE_SECURE=true` in production. Use HTTPS and secure MongoDB network/authentication settings.
+- No tax calculation, invoice validation, statutory deadline engine, return preparation, filing submission, payment processing, reconciliation or government integration exists.
+- Configure a unique high-entropy `ACCESS_TOKEN_SECRET` of at least 32 characters and `COOKIE_SECURE=true` in production. Use HTTPS and secured MongoDB networking/authentication.
+- The refresh cookie is SameSite=Strict and intended for same-site deployment; cross-site deployment requires explicit CSRF and cookie architecture review.
 
+## Tax entity and filing calendar safeguards
 
-## Milestone 3 tax entity safeguards
-- Every entity query and write includes the organization ID resolved from the authenticated membership context; client-supplied organization IDs are selectors only.
-- Read access is available to active members; create/update is restricted to owner, admin and tax_manager.
-- The service does not accept complete tax identifiers. Only optional last-four display text and an opaque external vault reference are allowed; the reference is never returned in entity responses.
-- Entity writes create audit events containing action, entity ID and non-sensitive classification metadata.
-- This is not a tax product certification or compliance determination. Do not use real taxpayer information; production use requires a reviewed secure vault, data retention policy, privacy assessment and independent security testing.
+- Entity and filing-obligation reads/writes are filtered by the server-resolved organization ID.
+- Tax entity creation/update and filing-obligation creation/update are restricted to owner, admin and tax_manager.
+- Filing obligation references must point to an entity in the same organization; assignees must be active members of that organization.
+- Status transitions are validated against the defined lifecycle; terminal statuses cannot be reopened.
+- Due dates are user-entered planning data and are not legally validated by this software.
+- No complete taxpayer identifiers or tax return payloads are handled by the current API.
 
-
-## Milestone 4 filing calendar controls
-- Every read/write requires a valid session and server-resolved active tenant membership; entity references and assignees are checked against that tenant.
-- Assignees must be active organization members. Write operations are limited to owner/admin/tax_manager.
-- Audit events capture obligation creation and updates without storing tax return payloads or taxpayer identifiers.
-- Dates are user-entered planning data; the platform does not independently calculate legal due dates or submit filings. Confirm deadlines with authoritative sources before relying on them.
+Use synthetic data only. A production tax workflow requires privacy and retention review, a separately secured vault integration, authoritative deadline validation, independent security testing, backup/recovery procedures and operational monitoring.
