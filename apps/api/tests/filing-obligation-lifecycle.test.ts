@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canTransitionFilingObligationStatus } from "../src/domain/filing-obligation-lifecycle.js";
+import { canTransitionFilingObligationStatus, filingObligationUpdateFilter } from "../src/domain/filing-obligation-lifecycle.js";
 
 describe("filing obligation lifecycle", () => {
   it("allows the intended forward workflow", () => {
@@ -31,5 +31,21 @@ describe("filing obligation lifecycle", () => {
     for (const status of ["planned", "in_progress", "ready", "submitted", "waived"] as const) {
       expect(canTransitionFilingObligationStatus(status, status)).toBe(true);
     }
+  });
+});
+
+
+describe("filing obligation atomic update guard", () => {
+  it("scopes the update by obligation, organization and previously observed status", () => {
+    expect(filingObligationUpdateFilter("obligation-1", "tenant-1", "ready")).toEqual({
+      _id: "obligation-1",
+      organizationId: "tenant-1",
+      status: "ready"
+    });
+  });
+
+  it("uses the observed status as a compare-and-set guard for terminal states too", () => {
+    expect(filingObligationUpdateFilter("obligation-2", "tenant-2", "submitted").status).toBe("submitted");
+    expect(filingObligationUpdateFilter("obligation-3", "tenant-2", "waived").status).toBe("waived");
   });
 });
