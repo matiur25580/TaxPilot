@@ -60,7 +60,7 @@ Entity types: individual, sole_proprietorship, partnership, llp, private_limited
 
 Obligation types: income_tax, gst_vat, withholding, payroll, corporate_tax, annual_return, other. Dates must be ISO datetimes with timezone offsets; period start cannot exceed period end; due date must be within 2000–2100. Assignees must be active members of the same organization. Status values: planned, in_progress, ready, submitted, waived.
 
-Allowed transitions: planned → in_progress or waived; in_progress → ready or waived; ready → in_progress, submitted or waived. submitted and waived are terminal. Repeating the current status is allowed for metadata-only updates. Invalid transitions return 422 with `INVALID_STATUS_TRANSITION`.
+Allowed transitions: planned → in_progress or waived; in_progress → ready or waived; ready → in_progress, submitted or waived. submitted and waived are terminal. Repeating the current status is allowed for metadata-only updates. Invalid transitions return 422 with `INVALID_STATUS_TRANSITION`. Updates use an atomic compare-and-set filter containing the obligation ID, tenant ID and status observed during validation; if another request changes the record first, the stale update returns 409 with `OBLIGATION_CHANGED_CONCURRENTLY` and must be retried after reloading.
 
 ## Operational and product boundaries
 
