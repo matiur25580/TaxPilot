@@ -14,3 +14,8 @@ export function canTransitionFilingObligationStatus(
 ): boolean {
   return current === next || allowedTransitions[current].includes(next);
 }
+
+
+export function filingObligationUpdateFilter(obligationId: string, organizationId: string, currentStatus: FilingObligationStatus) {
+  return { _id: obligationId, organizationId, status: currentStatus } as const;
+}
