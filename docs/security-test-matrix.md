@@ -25,3 +25,11 @@ Automated regression coverage describes current test assertions, not an independ
 - `npm audit --omit=dev --audit-level=high`
 
 Database-dependent authorization and tenant-isolation checks must use an isolated test database; do not treat unauthenticated smoke tests as proof of tenant isolation.
+
+
+## Tax entity archival and filing lifecycle (replica-set integration tests)
+- Open planned/in-progress/ready obligations prevent tax entity archival.
+- Archival succeeds once every associated obligation is submitted or waived.
+- Archived entities reject new filing obligations.
+- A concurrent filing-creation/archive race serializes on the entity workflow revision: either creation wins and archival is rejected, or archival wins and creation is rejected.
+- Filing creation + audit and entity update + audit are each transactionally consistent.
