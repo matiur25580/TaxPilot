@@ -46,7 +46,7 @@ The optional `x-organization-id` header and route organization ID are selectors,
 | GET | `/organizations/:organizationId/tax-entities?page=1&limit=25&q=&status=&jurisdiction=` | Active member | Tenant-scoped, paginated registry; page capped at 10,000 and limit at 100 |
 | POST | `/organizations/:organizationId/tax-entities` | Owner/admin/tax_manager | Creates entity; required: `legalName,entityType,jurisdiction,countryCode,fiscalYearStartMonth`; optional: `registrationNumberLast4,registrationVaultRef,notes` |
 | GET | `/organizations/:organizationId/tax-entities/:entityId` | Active member | Reads entity within selected organization |
-| PATCH | `/organizations/:organizationId/tax-entities/:entityId` | Owner/admin/tax_manager | Partial profile update; status: draft/active/archived |
+| PATCH | `/organizations/:organizationId/tax-entities/:entityId` | Owner/admin/tax_manager | Partial profile update; status: draft/active/archived. Archival returns 409 `ENTITY_HAS_OPEN_OBLIGATIONS` while planned, in-progress or ready obligations exist. Updates and audit events commit in one MongoDB transaction. |
 
 Entity types: individual, sole_proprietorship, partnership, llp, private_limited, public_limited, nonprofit, trust, other. Country code is ISO alpha-2; fiscal-year start month is 1–12. Complete tax identifiers are not accepted. The response exposes only an optional last-four fragment and whether an opaque secure-vault reference exists; it never returns the reference itself.
 
@@ -58,9 +58,9 @@ Entity types: individual, sole_proprietorship, partnership, llp, private_limited
 | POST | `/organizations/:organizationId/filing-obligations` | Owner/admin/tax_manager | Requires `taxEntityId,title,obligationType,jurisdiction,periodStart,periodEnd,dueDate`; optional `assignedTo,referenceNote` |
 | PATCH | `/organizations/:organizationId/filing-obligations/:obligationId` | Owner/admin/tax_manager | Partial metadata/date/assignee/status update |
 
-Obligation types: income_tax, gst_vat, withholding, payroll, corporate_tax, annual_return, other. Dates must be ISO datetimes with timezone offsets; period start cannot exceed period end; due date must be within 2000–2100. Assignees must be active members of the same organization. Status values: planned, in_progress, ready, submitted, waived.
+Obligation types: income_tax, gst_vat, withholding, payroll, corporate_tax, annual_return, other. New obligations and audit events commit in one MongoDB transaction; archived entities reject new obligations with 409 `TAX_ENTITY_ARCHIVED`. Filing creation and entity archival share a revision guard to serialize concurrent requests. Dates must be ISO datetimes with timezone offsets; period start cannot exceed period end; due date must be within 2000–2100. Assignees must be active members of the same organization. Status values: planned, in_progress, ready, submitted, waived.
 
-Allowed transitions: planned → in_progress or waived; in_progress → ready or waived; ready → in_progress, submitted or waived. submitted and waived are terminal. Repeating the current status is allowed for metadata-only updates. Invalid transitions return 422 with `INVALID_STATUS_TRANSITION`. Updates use an atomic compare-and-set filter containing the obligation ID, tenant ID and status observed during validation; if another request changes the record first, the stale update returns 409 with `OBLIGATION_CHANGED_CONCURRENTLY` and must be retried after reloading.
+Allowed transitions: planned → in_progress or waived; in_progress → ready or waived; ready → in_progress, submitted or waived. submitted and waived are terminal. An entity cannot be archived until all its obligations are submitted or waived. Repeating the current status is allowed for metadata-only updates. Invalid transitions return 422 with `INVALID_STATUS_TRANSITION`. Updates use an atomic compare-and-set filter containing the obligation ID, tenant ID and status observed during validation; if another request changes the record first, the stale update returns 409 with `OBLIGATION_CHANGED_CONCURRENTLY` and must be retried after reloading.
 
 ## Operational and product boundaries
 

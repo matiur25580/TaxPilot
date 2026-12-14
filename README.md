@@ -7,7 +7,7 @@ Enterprise tax operations workspace for finance and compliance teams.
 - **Milestone 1 — Platform foundation:** React/TypeScript/Vite, Express/TypeScript API, MongoDB/Mongoose, validated configuration, security middleware, health checks, Docker and CI.
 - **Milestone 2 — Identity and organization tenancy:** account registration/login, scrypt password hashing, short-lived signed access tokens, hashed rotating refresh tokens, session revocation, organization provisioning, membership RBAC and tenant-scoped audit events.
 - **Milestone 3 — Tax entity registry:** tenant-scoped legal entity profiles, jurisdiction and fiscal-year metadata, secure registration-reference boundary, search/filter/pagination and audit events.
-- **Milestone 4 — Filing obligations calendar:** manually maintained obligations, same-tenant entity/assignee validation, bounded listing, overdue derivation, audit events and validated lifecycle transitions.
+- **Milestone 4 — Filing obligations calendar:** manually maintained obligations, same-tenant entity/assignee validation, bounded listing, overdue derivation, audit events and validated lifecycle transitions. Tax entity archival is guarded against open filing obligations, and archival races with new filing creation are serialized transactionally.
 
 ## Documentation
 
